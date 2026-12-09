@@ -9,7 +9,6 @@
 # and edited to configure your agent(s)
 
 import os
-import re
 
 import shortuuid
 from cryptography.exceptions import UnsupportedAlgorithm
@@ -22,7 +21,6 @@ from supervaizer import (
     ParametersSetup,
     Server,
 )
-from supervaizer.contracts import WorkspaceAuthorizationSettings
 from supervaizer.studio_login import DEFAULT_API_URL
 
 import agent_billing
@@ -135,33 +133,6 @@ def _vercel_private_key() -> RSAPrivateKey | None:
     return key
 
 
-def _vercel_workspace_authorization(
-    account: Account,
-) -> WorkspaceAuthorizationSettings | None:
-    # The released SDK 2.0.0 needs explicit settings for production Studio.
-    if (
-        account.api_url.rstrip("/") != DEFAULT_API_URL
-        or os.getenv("SUPERVAIZER_WORKSPACE_AUTH_REQUIRED", "true").strip().lower()
-        not in _TRUE_VALUES
-        or any(
-            os.getenv(f"SUPERVAIZER_WORKSPACE_AUTH_{setting}")
-            for setting in ("ISSUER", "JWKS_URL", "PUBLIC_KEY")
-        )
-    ):
-        return None
-    if not re.fullmatch(r"[a-zA-Z0-9_-]+", account.workspace_id):
-        raise ValueError("SUPERVAIZE_WORKSPACE_ID must be a valid Studio workspace slug")
-    return WorkspaceAuthorizationSettings(
-        enabled=True,
-        issuer="https://studio.supervaize.com",
-        jwks_url=(
-            f"{DEFAULT_API_URL}/w/{account.workspace_id}/api/v1/workspace-agent-grants/jwks/"
-        ),
-        audience=os.getenv("SUPERVAIZER_WORKSPACE_AUTH_AUDIENCE") or None,
-        leeway_seconds=int(os.getenv("SUPERVAIZER_WORKSPACE_AUTH_LEEWAY_SECONDS", "30")),
-    )
-
-
 vercel_private_key = _vercel_private_key()
 supervaize_account: Account = Account(
     workspace_id=os.getenv("SUPERVAIZE_WORKSPACE_ID") or "dummy_workspace_id",
@@ -175,11 +146,6 @@ sv_server: Server = Server(
     a2a_endpoints=True,  # Enable A2A endpoints
     supervisor_account=supervaize_account,  # Account from Supervaize
     private_key=vercel_private_key,
-    workspace_authorization=(
-        _vercel_workspace_authorization(supervaize_account)
-        if vercel_private_key is not None
-        else None
-    ),
 )
 
 

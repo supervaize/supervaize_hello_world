@@ -162,10 +162,10 @@ def isolated_workspace_authorization(monkeypatch):
         monkeypatch.delenv(f"SUPERVAIZER_WORKSPACE_AUTH_{suffix}", raising=False)
 
 
-def test_vercel_derives_production_verifier_settings_from_account(
+def test_production_studio_workspace_authorization_defaults(
     isolated_workspace_authorization,
 ):
-    from supervaizer_control import _vercel_workspace_authorization
+    from supervaizer.server_config import _resolve_workspace_authorization_settings
 
     account = Account(
         api_key="test-key",
@@ -173,9 +173,11 @@ def test_vercel_derives_production_verifier_settings_from_account(
         workspace_id="hello-world",
     )
 
-    settings = _vercel_workspace_authorization(account)
+    settings = _resolve_workspace_authorization_settings(
+        None, studio_account=account
+    )
 
-    assert settings is not None and settings.enabled
+    assert settings.enabled
     assert settings.issuer == "https://studio.supervaize.com"
     assert settings.jwks_url == (
         "https://app.supervaize.com/w/hello-world/api/v1/workspace-agent-grants/jwks/"
@@ -189,16 +191,25 @@ def test_vercel_derives_production_verifier_settings_from_account(
         ("https://app.supervaize.com", "https://custom.example.test"),
     ],
 )
-def test_vercel_leaves_nonproduction_or_explicit_verifier_settings_to_sdk(
+def test_explicit_or_nonproduction_workspace_auth_env_overrides_sdk_defaults(
     isolated_workspace_authorization, monkeypatch, api_url, issuer
 ):
-    from supervaizer_control import _vercel_workspace_authorization
+    from supervaizer.server_config import _resolve_workspace_authorization_settings
 
     if issuer:
         monkeypatch.setenv("SUPERVAIZER_WORKSPACE_AUTH_ISSUER", issuer)
     account = Account(api_key="test-key", api_url=api_url, workspace_id="hello-world")
 
-    assert _vercel_workspace_authorization(account) is None
+    settings = _resolve_workspace_authorization_settings(
+        None, studio_account=account
+    )
+
+    if issuer:
+        assert settings.issuer == issuer
+        assert settings.jwks_url is None
+    else:
+        assert settings.enabled is False
+        assert settings.issuer is None
 
 
 @pytest.fixture

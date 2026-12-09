@@ -50,16 +50,13 @@ start:
 # Needs SUPERVAIZE_API_URL / SUPERVAIZE_API_KEY / SUPERVAIZE_WORKSPACE_ID in the env.
 # A Studio running in Docker on this machine calls back through host.docker.internal.
 # Set SUPERVAIZER_SERVER_ID to the id Studio already knows, or each run registers a new server and agent.
-# SUPERVAIZER_WORKSPACE_AUTH_ISSUER is the Studio SPA origin (the Developer page shows it).
+# Production Studio (supervaizer>=2.0.1): workspace authorization defaults from SUPERVAIZE_API_URL + workspace slug.
+# Non-production Studio: set SUPERVAIZER_WORKSPACE_AUTH_* from Developer → Environment variables.
 # Run with Studio registration (`just start` is local mode: it never registers)
 start-studio port="8001":
     #!/usr/bin/env bash
     set -euo pipefail
     export SUPERVAIZER_LOCAL_MODE=false
-    export SUPERVAIZER_WORKSPACE_AUTH_REQUIRED=true
-    # No default: a wrong issuer only fails later, when Studio loads a surface or starts a job.
-    : "${SUPERVAIZER_WORKSPACE_AUTH_ISSUER:?Set SUPERVAIZER_WORKSPACE_AUTH_ISSUER to the Studio SPA origin, e.g. https://studio.supervaize.com}"
-    export SUPERVAIZER_WORKSPACE_AUTH_JWKS_URL="${SUPERVAIZER_WORKSPACE_AUTH_JWKS_URL:-${SUPERVAIZE_API_URL%/}/api/v1/teams/${SUPERVAIZE_WORKSPACE_ID}/workspace-agent-grants/jwks/}"
     just uv-run supervaizer start --port {{port}} --public-url "http://host.docker.internal:{{port}}"
 
 # ─────────────────────────────────────────────────────────────────────────────
