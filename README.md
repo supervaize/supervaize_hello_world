@@ -97,7 +97,7 @@ just start-studio
 ```
 
 It listens on port 8001 and registers `http://host.docker.internal:8001`, which a Studio running in Docker on this machine can call back. Set `SUPERVAIZER_SERVER_ID` to the server id Studio already knows for this agent; otherwise each run registers a new server and a new agent.
-Workspace authorization is required for a Studio-registered controller: the recipe derives the JWKS URL from the Studio env and requires `SUPERVAIZER_WORKSPACE_AUTH_ISSUER`, your Studio's SPA origin (shown on its Developer page): `https://studio.supervaize.com` for production. A wrong issuer makes job start fail with "Workspace authorization token issuer does not match this server configuration".
+Workspace authorization is required for a Studio-registered controller. With **supervaizer 2.0.1+** and production Studio (`SUPERVAIZE_API_URL=https://app.supervaize.com`), the SDK enables it automatically (issuer `https://studio.supervaize.com`, JWKS under `/w/{workspace_id}/api/v1/workspace-agent-grants/jwks/`). If you set `SUPERVAIZER_WORKSPACE_AUTH_ISSUER`, `_JWKS_URL` or `_PUBLIC_KEY` yourself, the SDK derives none of them. Set the issuer and either the JWKS URL or the public key. Set `SUPERVAIZER_WORKSPACE_AUTH_*` explicitly only for **2.0.0** or another Studio deployment. A wrong issuer makes job start fail with "Workspace authorization token issuer does not match this server configuration".
 
 ## Available Endpoints
 
@@ -385,10 +385,10 @@ uv pip install -e .
 
 For comprehensive documentation, visit:
 
-- [Quickstart Guide](https://doc.supervaize.com/docs/supervaizer-controller/quickstart)
-- [Controller Setup Guide](https://doc.supervaize.com/docs/supervaizer-controller/controller-setup)
-- [Cloud Deployment](https://doc.supervaize.com/docs/supervaizer-controller/deploy)
-- [A2A Protocol Support](https://doc.supervaize.com/docs/supervaizer-controller/ref/PROTOCOLS)
+- [Quickstart Guide](https://docs.runwaize.com/docs/supervaizer-controller/quickstart)
+- [Controller Setup Guide](https://docs.runwaize.com/docs/supervaizer-controller/controller-setup)
+- [Cloud Deployment](https://docs.runwaize.com/docs/supervaizer-controller/deploy)
+- [A2A Protocol Support](https://docs.runwaize.com/docs/supervaizer-controller/ref/2026_05_PROTOCOLS)
 
 ## License
 
