@@ -51,7 +51,7 @@ start:
 # A Studio running in Docker on this machine calls back through host.docker.internal.
 # Set SUPERVAIZER_SERVER_ID to the id Studio already knows, or each run registers a new server and agent.
 # Production Studio (supervaizer>=2.0.1): workspace authorization defaults from SUPERVAIZE_API_URL + workspace slug.
-# SUPERVAIZER_WORKSPACE_AUTH_ISSUER / _JWKS_URL / _PUBLIC_KEY: If you set any of these variables yourself, the SDK derives none of them. Set the issuer and either the JWKS URL or the public key.
+# If you set SUPERVAIZER_WORKSPACE_AUTH_ISSUER, _JWKS_URL or _PUBLIC_KEY yourself, the SDK derives none of them. Set the issuer and either the JWKS URL or the public key.
 # Another Studio deployment: set SUPERVAIZER_WORKSPACE_AUTH_* from Developer → Environment variables.
 # Run with Studio registration (`just start` is local mode: it never registers)
 start-studio port="8001":
